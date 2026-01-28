@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservasi Meja - SIPESAN</title>
+    <!-- Font Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=stylesheet" rel="stylesheet">
+    
+    <!-- 5 AUDIO ELEMENT KHUSUS UNTUK SETIAP TOMBOL -->
+    <audio id="audioMeja">
+        <source src="" type="audio/mpeg">
+    </audio>
+    <audio id="audioNama">
+        <source src="hidup.mpeg" type="audio/mpeg">
+    </audio>
+    <audio id="audioWa">
+        <source src="gandeng.mpeg" type="audio/mpeg">
+    </audio>
+    <audio id="audioJumlah">
+        <source src="sound_jumlah.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="audioBooking">
+        <source src="end.mpeg" type="audio/mpeg">
+    </audio>
+
+    <style>
+        :root {
+            --primary: #FF6B00;
+            --primary-dark: #E65100;
+            --primary-light: #FFF3E0;
+            --secondary: #2D3436;
+            --bg-body: #F7F9FC;
+            --white: #FFFFFF;
+            --text-gray: #636E72;
+            --border-radius: 16px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+            --shadow-hover: 0 15px 35px rgba(255, 107, 0, 0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-body); color: var(--secondary); line-height: 1.6; }
+
+        /* --- HERO BANNER --- */
+        .hero-banner {
+            background: linear-gradient(-45deg, #FF6B00, #FF9E00, #FF3D00, #FFB74D);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            padding: 60px 20px 90px; 
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-logo {
+            width: 110px; height: 110px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25); 
+            padding: 5px;
+            object-fit: contain;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border: 4px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(5px);
+            animation: floatLogo 4s ease-in-out infinite;
+        }
+        @keyframes floatLogo {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .hero-text { position: relative; z-index: 2; text-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .hero-text h1 { font-size: 32px; font-weight: 800; color: var(--white); margin-bottom: 10px; letter-spacing: -0.5px; }
+        .hero-text p { color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500; }
+
+        .stepper { display: flex; justify-content: center; align-items: center; max-width: 600px; margin: 0 auto; gap: 10px; }
+        .step { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.3); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; transition: 0.3s; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.4); }
+        .step.active { background: var(--white); color: var(--primary); box-shadow: 0 5px 15px rgba(0, 0,0,0.2); transform: scale(1.1); }
+        .step-line { width: 40px; height: 3px; background: rgba(255,255,255,0.4); border-radius: 2px; }
+
+        /* --- CONTAINER --- */
+        .container { 
+            max-width: 1100px; margin: -60px auto 50px; position: relative; z-index: 10; 
+            display: grid; grid-template-columns: 1.7fr 1.2fr; gap: 30px; padding: 0 20px; align-items: start; 
+        }
+        .card { 
+            background: var(--white); padding: 35px; border-radius: var(--border-radius); 
+            box-shadow: var(--shadow); border:1px solid rgba(0,0,0,0.02);
+        }
+        .card-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .card-title { font-size: 20px; font-weight: 700; color: var(--secondary); position: relative; padding-left: 15px; }
+        .card-title::before {
+            content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+            width:5px; height: 20px; background: var(--primary); border-radius: 3px;
+        }
+
+        /* --- GRID MEJA --- */
+        .grid-meja { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 20px; }
+        .meja { 
+            background: var(--white); border: 2px solid #EEE; color: var(--secondary); padding: 20px; 
+            text-align: center; border-radius: 16px; cursor: pointer; transition: all 0.3s; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            aspect-ratio: 1 / 1; position: relative; overflow: hidden;
+        }
+        .meja b { font-size: 18px; display: block; margin-bottom: 5px; font-weight: 700; z-index: 2; }
+        .meja small { font-size: 12px; font-weight: 500; color: var(--text-gray); z-index: 2; }
+        .meja-icon { font-size: 24px; margin-bottom: 8px; opacity: 0.2; position: absolute; bottom: -5px; right: -5px; z-index: 1; }
+        
+        .meja:hover:not(.booked):not(.selected) { border-color: var(--primary); transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+        .meja.booked { background: #F1F2F6; border-color: transparent; color: #B2BEC3; cursor: not-allowed; }
+        .meja.selected { background: var(--primary); color: var(--white); border-color: var(--primary); transform: scale(1.05); box-shadow: 0 10px 25px rgba(255, 107, 0, 0.3); }
+        .meja.selected small { color: rgba(255,255,255,0.8); }
+
+        /* --- FORM --- */
+        label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--secondary); }
+        .input-group { margin-bottom: 20px; position: relative; }
+        input, select { width: 100%; padding: 14px 16px; border: 2px solid #EEE; border-radius: 12px; font-size: 14px; color: var(--secondary); background: #FAFBFC; transition: 0.3s; font-family: 'Poppins'; cursor: text;}
+        input:focus, select:focus { background: var(--white); border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.1); }
+        
+        .info-box { display: none; background: linear-gradient(to right, #FFF3E0, #FFFFFF); color: var(--primary-dark); padding: 15px; margin-bottom: 25px; border-radius: 12px; font-size: 14px; font-weight: 600; border: 1px solid #FFE0B2; align-items: center; gap: 10px; }
+        .info-box svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .error-msg { color: #FF4757; font-size: 12px; margin-top: -15px; margin-bottom: 20px; display: none; font-weight: 500; padding-left: 5px; }
+        .btn { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 16px; transition: 0.3s; box-shadow: 0 4px 15px rgba(255, 107, 0, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn:disabled { background: #CCC; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        @media(max-width: 900px) { .container { grid-template-columns: 1fr; gap: 25px; margin-top: 20px; } .hero-banner { padding: 40px 20px 50px; } }
+    </style>
+</head>
+<body>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+    <img src="logo.png" alt="Logo" class="header-logo">
+    <div class="hero-text">
+        <h1>SIPESAN</h1>
+        <div class="stepper">
+            <div class="step active">1</div>
+            <div class="step-line"></div>
+            <div class="step">2</div>
+            <div class="step-line"></div>
+            <div class="step">3</div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- KOLOM KIRI: PILIH MEJA -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Pilih Meja</h3>
+            <small style="color:var(--text-gray)">Klik meja yang tersedia</small>
+        </div>
+        <div class="grid-meja">
+            <!-- Meja 1 -->
+            <div class="meja" 
+                 id="meja-1" 
+                 data-id="1" 
+                 data-nama="Meja 1" 
+                 data-kapasitas="4"
+                 data-static-status="kosong"
+                 onclick="pilihMeja(1, 'Meja 1', 4, this)">
+                <div class="meja-icon">🪑</div>
+                <b>Meja 1</b>
+                <small>4 Kursi</small>
+            </div>
+
+            <!-- Meja 2 -->
+            <div class="meja" 
+                 id="meja-2" 
+                 data-id="2" 
+                 data-nama="Meja 2" 
+                 data-kapasitas="2"
+                 data-static-status="kosong"
+                 onclick="pilihMeja(2, 'Meja 2', 2, this)">
+                <div class="meja-icon">🪑</div>
+                <b>Meja 2</b>
+                <small>2 Kursi</small>
+            </div>
+
+            <!-- Meja 3 (Booked) -->
+            <div class="meja booked" 
+                 id="meja-3" 
+                 data-id="3" 
+                 data-nama="Meja 3" 
+                 data-kapasitas="6"
+                 data-static-status="terisi"
+                 onclick="alert('Meja ini sudah terisi!')">
+                <div class="meja-icon">🪑</div>
+                <b>Meja 3</b>
+                <small>6 Kursi</small>
+            </div>
+
+            <!-- Meja 4 -->
+            <div class="meja" 
+                 id="meja-4" 
+                 data-id="4" 
+                 data-nama="Meja 4" 
+                 data-kapasitas="4"
+                 data-static-status="kosong"
+                 onclick="pilihMeja(4, 'Meja 4', 4, this)">
+                <div class="meja-icon">🪑</div>
+                <b>Meja 4</b>
+                <small>4 Kursi</small>
+            </div>
+
+            <!-- Meja 5 (VIP) -->
+            <div class="meja" 
+                 id="meja-5" 
+                 data-id="5" 
+                 data-nama="Meja VIP" 
+                 data-kapasitas="10"
+                 data-static-status="kosong"
+                 onclick="pilihMeja(5, 'Meja VIP', 10, this)">
+                <div class="meja-icon">👑</div>
+                <b>Meja VIP</b>
+                <small>10 Kursi</small>
+            </div>
+
+             <!-- Meja 6 (Booked) -->
+             <div class="meja booked" 
+                 id="meja-6" 
+                 data-id="6" 
+                 data-nama="Meja 6" 
+                 data-kapasitas="4"
+                 data-static-status="terisi"
+                 onclick="alert('Meja ini sudah terisi!')">
+                <div class="meja-icon">🪑</div>
+                <b>Meja 6</b>
+                <small>4 Kursi</small>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- KOLOM KANAN: FORM BOOKING -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Detail Pemesan</h3>
+        </div>
+        <div id="infoMeja" class="info-box">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>Meja <b id="txtNamaMeja">-</b> (<span id="txtKapasitas">-</span> Kursi)</span>
+        </div>
+        <form action="#" method="POST" id="myForm" onsubmit="event.preventDefault(); alert('wokwokwowkow.,Booking (Fake)!');">
+            <input type="hidden" name="id_tables" id="inputId">
+            <input type="hidden" name="nama_meja" id="inputNama">
+            <input type="hidden" name="kapasitas_meja" id="inputKapasitas">
+            
+            <!-- TRIGGER: Nama Lengkap -->
+            <div class="input-group">
+                <label>Nama Lengkap</label>
+                <input type="text" name="nama" required placeholder="Cth: Budi Santoso" onclick="playPrank('audioNama')">
+            </div>
+            
+            <!-- TRIGGER: Nomor WhatsApp -->
+            <div class="input-group">
+                <label>Nomor WhatsApp</label>
+                <input type="number" name="kontak" required placeholder="08123456789" onclick="playPrank('audioWa')">
+            </div>
+            
+            <div class="input-group" style="display:flex; gap:15px;">
+                <div style="flex:1;"><label>Tanggal</label><input type="date" name="tanggal" required id="tglSekarang"></div>
+                <div style="flex:1;"><label>Jam</label><select name="jam" required><option value="10:00">10:00</option><option value="13:00">13:00</option><option value="19:00">19:00</option></select></div>
+            </div>
+            
+            <!-- TRIGGER: Jumlah Tamu -->
+            <div class="input-group">
+                <label>Jumlah Tamu</label>
+                <input type="number" name="jumlah" id="inputJumlah" required placeholder="0" onclick="playPrank('audioJumlah')">
+                <div id="errorMsg" class="error-msg">⚠️ Jumlah melebihi kapasitas meja!</div>
+            </div>
+            
+            <!-- TRIGGER: Booking Button -->
+            <button type="submit" name="proses_index" id="btnSubmit" class="btn" disabled onclick="playPrank('audioBooking')">
+                Booking Sekarang 
+                <svg style="width:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Set tanggal hari ini
+    document.getElementById('tglSekarang').valueAsDate = new Date();
+
+    let maxCapacity = 0;
+
+    // --- FUNGSI UTAMA PLAY SOUND + VOLUME AUTO UP ---
+    // Fungsi ini menerima ID audio yang mau diputar
+    function playPrank(audioId) {
+        const audio = document.getElementById(audioId);
+        
+        // Reset ke awal biar setiap klik bunyi ulang
+        audio.currentTime = 0;
+        
+        // Set volume 0 dulu
+        audio.volume = 0;
+        
+        // Play audio
+        audio.play().then(() => {
+            // Logic Volume Auto Up (Fade In)
+            let vol = 0;
+            const interval = setInterval(() => {
+                if (vol < 1) {
+                    vol += 0.1; // Naik 10% tiap 200ms
+                    if(vol > 1) vol = 1;
+                    audio.volume = vol;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 200); // Kecepatan naik volume
+        }).catch(e => {
+            console.log("Browser butuh interaksi user dulu");
+        });
+    }
+
+    // --- FUNGSI PILIH MEJA (Visual Logic + Trigger Sound Meja) ---
+    function pilihMeja(id, nama, kapasitas, element) {
+        // Cek booked
+        if(element.classList.contains('booked')) {
+            return; 
+        }
+
+        // Panggil fungsi playPrank spesifik untuk Meja
+        playPrank('audioMeja');
+
+        // Reset selection visual
+        document.querySelectorAll('.meja').forEach(el => el.classList.remove('selected'));
+        
+        // Set selected
+        element.classList.add('selected');
+        
+        // Update Form Values
+        document.getElementById('inputId').value = id;
+        document.getElementById('inputNama').value = nama;
+        document.getElementById('inputKapasitas').value = kapasitas;
+        document.getElementById('txtNamaMeja').innerText = nama;
+        document.getElementById('txtKapasitas').innerText = kapasitas;
+        
+        // Show Info Box
+        const infoBox = document.getElementById('infoMeja');
+        infoBox.style.display = 'flex';
+        infoBox.style.opacity = '0';
+        setTimeout(() => { infoBox.style.opacity = '1'; }, 50);
+        
+        // Reset Input
+        maxCapacity = kapasitas;
+        document.getElementById('inputJumlah').value = '';
+        document.getElementById('btnSubmit').disabled = true;
+        document.getElementById('errorMsg').style.display = 'none';
+        document.getElementById('inputJumlah').focus();
+    }
+
+    // Validasi Input Jumlah Tamu
+    const inputJumlah = document.getElementById('inputJumlah');
+    inputJumlah.addEventListener('input', function() {
+        const val = parseInt(this.value);
+        if (val > maxCapacity) { 
+            document.getElementById('errorMsg').style.display = 'block'; 
+            document.getElementById('btnSubmit').disabled = true; 
+        } else { 
+            if(val > 0) { 
+                document.getElementById('errorMsg').style.display = 'none'; 
+                document.getElementById('btnSubmit').disabled = false; 
+            } else { 
+                document.getElementById('btnSubmit').disabled = true; 
+            } 
+        }
+    });
+</script>
+
+</body>
+</html>
